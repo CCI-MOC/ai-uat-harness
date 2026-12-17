@@ -3,7 +3,7 @@
 set -euo pipefail
 exec 2>&1
 
-test="$1" hash="$2" ginkgo="$3" root="$4"
+test="$1" hash="$2" ginkgo="$3" root="$4" k8s="${5:-}"
 export HOME=/tmp
 export GOCACHE=/tmp/go-cache
 export GOPATH=/tmp/gopath
@@ -24,6 +24,13 @@ cp /src/cluster.yaml "$work/cluster.yaml"
 cd "$work"
 go mod init test
 go mod edit -require "github.com/onsi/ginkgo/v2@$ginkgo"
+# Without a pin, go mod tidy takes the newest client-go, which can need a
+# newer Go than the builder image has.
+if [ -n "$k8s" ]; then
+  for m in api apimachinery client-go; do
+    go mod edit -require "k8s.io/$m@$k8s"
+  done
+fi
 go mod tidy
 go run github.com/onsi/ginkgo/v2/ginkgo build -r .
 mkdir -p "$dir.tmp"

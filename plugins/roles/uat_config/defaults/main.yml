@@ -101,6 +101,9 @@ uat_gpu_mem_per_gpu: 8
 
 uat_builder_image: registry.access.redhat.com/ubi9/go-toolset:1.26
 uat_ginkgo_version: v2.32.0
+# client-go, api and apimachinery for the test builds. v0.38 needs Go 1.27;
+# the builder image has 1.26. Raise both together.
+uat_k8s_version: v0.37.4
 uat_collector_image: registry.access.redhat.com/ubi9/python-311:latest
 uat_models_image: quay.io/fedora/python-312-minimal:latest
 uat_pushgateway_url: "http://uat-pushgateway.uat-runner.svc:9091"
